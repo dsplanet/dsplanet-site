@@ -1,0 +1,100 @@
+"""DS플래닛 사이트 페이지 조립 (2026-11-21 멀티페이지 전환).
+문구 수정은 _src/parts/*.html, 디자인은 assets/site.css, 동작은 assets/site.js에서 한다.
+실행: python -I _src/build.py  → index.html, lookup/, reports/, pricing/, about/ 의 index.html
+(_src 폴더는 GitHub Pages가 공개하지 않는다 — 밑줄로 시작하는 폴더)
+"""
+import os, sys, hashlib
+sys.stdout.reconfigure(encoding='utf-8')
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); P = f'{R}/_src/parts'
+def part(n): return open(f'{P}/{n}.html', encoding='utf-8').read()
+
+# 하위 페이지 배너 영상 (2026-11-24 리디자인) — slug: (파일, 영상 설명)
+BANNERS = {
+ 'services':     ('gimje-wide-2026-09.jpg', '전북 김제 평야 · Sentinel-2 · 2026-09-08'),
+ 'lookup':       ('gimje-ndvi-2026-09.jpg', '김제 평야 식생지수(NDVI) · Sentinel-2 · 2026-09-08'),
+ 'reports':      ('gimje-2026-03.jpg', '김제 평야 3월 · Sentinel-2 · 2026-03-17'),
+ 'pricing':      ('gimje-2026-09.jpg', '김제 평야 · Sentinel-2 · 2026-09-08'),
+ 'about':        ('gimje-wide-2026-09.jpg', '전북 김제 평야 · Sentinel-2 · 2026-09-08'),
+ 'road':         ('gimje-road-2026-09.jpg', '전북 김제 농지와 도로 · Sentinel-2 · 2026-09-08'),
+ 'construction': ('pyeongtaek-wide-2026-11.jpg', '경기 평택 일대 · Sentinel-2 · 2026-11-07'),
+ 'apartments':   ('pyeongtaek-wide-2026-11.jpg', '경기 평택 일대 · Sentinel-2 · 2026-11-07'),
+}
+def intro(label, title, desc):
+    """하위 페이지 맨 위 머리말 — 주제별 위성 영상 배너"""
+    return f'''
+<!-- PAGE INTRO (satellite banner) -->
+<section class="hero page-hero" style="--banner:url(/assets/img/sat/__BANNER_IMG__);">
+  <div class="page-hero-shade" aria-hidden="true"></div>
+  <div class="inner">
+    <div class="section-label">{label}</div>
+    <h1>{title}</h1>
+    <p>{desc}</p>
+  </div>
+  <div class="page-hero-tag">__BANNER_TAG__</div>
+</section>
+'''
+
+# Chart.js + Leaflet은 조회 페이지에서만 필요
+LOOKUP_LIBS = '''<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+'''
+
+PAGES = {
+ '': ('DS플래닛 — 위성으로 보는 토지의 진실',
+      ['hero', 'seasons', 'services', 'faq', 'cta']),
+ 'services': ('서비스 소개 — DS플래닛',
+      [intro('OUR SERVICES', '위성 데이터로 답하는 세 가지 영역',
+             'DS플래닛은 토지·도로·건물, 세 가지 영역에서 위성 관측 데이터를 분석하여 세금·투자·관리의 객관적 근거를 제공합니다.'),
+       'services-overview', 'cta']),
+ 'lookup': ('농지전수조사 대응 — DS플래닛',
+      [intro('FARMLAND SURVEY', '농지전수조사, 위성 경작이력으로 대비하세요',
+             '경작 사실을 증명하지 못하면 처분명령·이행강제금이 뒤따릅니다. 위성이 10년 동안 찍어 둔 경작 기록으로 미리 준비하세요.'),
+       'lookup', 'why', 'service-detail', 'usecases']),
+ 'reports': ('리포트 소개 — DS플래닛',
+      [intro('REPORTS', '분석 리포트',
+             '위성 관측 데이터와 항공영상을 바탕으로, 대상 필지의 경작이력·건물 유무·토지 변화를 정리한 보고서를 제공합니다.'),
+       'sample', 'howit', 'cta']),
+ 'pricing': ('요금 안내 — DS플래닛',
+      [intro('PRICING', '요금 안내',
+             '간편 조회는 무료입니다. 정밀 리포트는 분석 범위에 따라 세 가지 패키지를 제공합니다.'),
+       'pricing', 'cta']),
+ 'about': ('회사 소개 — DS플래닛',
+      [intro('ABOUT', '회사 소개',
+             'DS플래닛은 위성 데이터로 토지의 과거를 읽는 부동산 분석 서비스입니다. 동산건설주식회사의 위성 분석 사업 법인입니다.'),
+       'faq', 'contact']),
+ 'road': ('도로 점용 진단 — DS플래닛',
+      [intro('ROAD', '내 땅이 도로가 됐는데, 세금은 그대로?',
+             '보상 없이 도로에 편입된 토지는 재산세 비과세 대상입니다. 위성으로 도로화 시점을 특정하고, 세무사를 연결합니다.'),
+       'road-lookup', 'road', 'cta']),
+ 'construction': ('건설현장 모니터링 — DS플래닛',
+      [intro('CONSTRUCTION MONITORING', '건설 현장을 위성으로 감시합니다',
+             '접근 허가 없이, 날씨와 무관하게, 전국·해외 어느 현장이든 정기적으로 공정률을 측정합니다. PF 대출 관리, 시공 검증, 경쟁사 벤치마킹까지.'),
+       'const-lookup', 'const-ba', 'construction', 'cta']),
+ 'apartments': ('반도체 벨트 아파트 공정 지도 — DS플래닛',
+      [intro('APARTMENT PROGRESS', '분양받은 아파트, 지금 몇 층까지 올라갔을까',
+             '수원·용인·화성·평택·오산·안성·이천의 입주 예정 아파트를 위성으로 매달 점검합니다. 현장에 가지 않아도 공사 단계를 확인하세요.'),
+       'apt-map', 'cta']),
+}
+
+head, nav, footer, auth = part('head'), part('nav'), part('footer'), part('auth-modal')
+def ver(f): return hashlib.md5(open(f'{R}/assets/{f}', 'rb').read()).hexdigest()[:8]
+head = head.replace('/assets/site.css"', f'/assets/site.css?v={ver("site.css")}"')
+js_ver = ver('site.js')
+
+for slug, (title, blocks) in PAGES.items():
+    path = f'/{slug}/' if slug else '/'
+    body = ''.join(b if b.lstrip().startswith('<') else part(b) for b in blocks)
+    libs = LOOKUP_LIBS if slug in ('lookup', 'road', 'construction') else ''
+    if slug == 'apartments':
+        libs = LOOKUP_LIBS.split('\n', 1)[1] + f'<script src="/assets/apt.js?v={ver("apt.js")}"></script>\n'
+    html = (head.replace('{TITLE}', title).replace('{PATH}', path)
+            + '</head>\n<body>\n' + nav + body + footer + auth
+            + libs
+            + f'<script src="/assets/site.js?v={js_ver}"></script>\n</body>\n</html>\n')
+    img, tag = BANNERS.get(slug, ('gimje-2026-09.jpg', 'Sentinel-2'))
+    html = html.replace('__BANNER_IMG__', img).replace('__BANNER_TAG__', tag)
+    d = f'{R}/{slug}' if slug else R; os.makedirs(d, exist_ok=True)
+    open(f'{d}/index.html', 'w', encoding='utf-8', newline='\n').write(html)
+    print(f'  {"/" + slug if slug else "/":<12} {len(html) // 1024:>3} KB')
+print('Done.')

@@ -1,0 +1,49 @@
+
+<!-- AUTH MODAL (회원가입 / 로그인) -->
+<div class="auth-overlay" id="authModal">
+  <div class="auth-box">
+    <button type="button" class="auth-close" onclick="closeAuth()">&times;</button>
+
+    <!-- 탭 -->
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tabSignup" onclick="switchAuthTab('signup')">회원가입</button>
+      <button type="button" class="auth-tab" id="tabLogin" onclick="switchAuthTab('login')">로그인</button>
+    </div>
+
+    <!-- 회원가입 폼 -->
+    <form class="auth-form" id="signupForm" onsubmit="submitSignup(event)">
+      <p class="auth-desc">무료 간편 조회를 이용하려면 회원가입이 필요합니다.</p>
+      <input type="text" id="authName" placeholder="이름" required autocomplete="name">
+      <input type="email" id="authEmail" placeholder="이메일" required autocomplete="email">
+      <input type="tel" id="authPhone" placeholder="전화번호 (010-0000-0000)" autocomplete="tel">
+      <select id="authInterest">
+        <option value="">관심 서비스 선택</option>
+        <option value="construction">건설현장 모니터링</option>
+        <option value="road">도로 점용 진단</option>
+        <option value="farmland">농지전수조사 대응</option>
+        <option value="all">전체</option>
+      </select>
+      <label class="auth-check">
+        <input type="checkbox" id="authAgree" required>
+        <span>개인정보 수집·이용에 동의합니다</span>
+      </label>
+      <button type="submit" class="auth-submit" id="signupBtn">가입하기</button>
+      <div class="auth-status" id="signupStatus"></div>
+    </form>
+
+    <!-- 로그인 폼 -->
+    <form class="auth-form" id="loginForm" onsubmit="submitLogin(event)" style="display:none;">
+      <p class="auth-desc">가입 시 입력한 이메일로 로그인하세요.</p>
+      <input type="email" id="loginEmail" placeholder="이메일" required autocomplete="email">
+      <button type="submit" class="auth-submit" id="loginBtn">로그인</button>
+      <div class="auth-status" id="loginStatus"></div>
+    </form>
+
+    <!-- 로그인 완료 상태 -->
+    <div class="auth-form" id="authLoggedIn" style="display:none;">
+      <p class="auth-desc" id="authWelcome"></p>
+      <button type="button" class="auth-submit" onclick="closeAuth()" style="background:var(--accent);">조회 계속하기</button>
+      <button type="button" class="auth-logout" onclick="doLogout()">로그아웃</button>
+    </div>
+  </div>
+</div>

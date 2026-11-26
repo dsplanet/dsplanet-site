@@ -1,0 +1,41 @@
+
+<!-- APARTMENT PROGRESS MAP (반도체 벨트 아파트 공정 지도, 2026-11) -->
+<section class="section apt" id="apt-map">
+  <div class="inner">
+    <div class="section-label">Monthly Satellite Check</div>
+    <h2 class="section-title">반도체 벨트 아파트 공정 지도</h2>
+    <p class="section-desc">수원·용인·화성·평택·오산·안성·이천에서 분양을 마치고 입주를 기다리는 아파트 단지의 공사 진척을, 위성 레이더와 광학 영상으로 매달 점검합니다. 단지를 누르면 2022년과 최근 영상, 레이더 그래프가 나옵니다.</p>
+
+    <div class="apt-stats" id="aptStats"></div>
+
+    <div class="apt-filter" id="aptFilter" role="group" aria-label="시 선택"></div>
+
+    <div class="apt-wrap">
+      <div id="aptMap" class="apt-mapbox" role="application" aria-label="단지 지도"></div>
+      <aside class="apt-panel" id="aptPanel">
+        <div class="apt-panel-empty">지도에서 단지를 고르거나 아래 표에서 단지 이름을 누르세요.</div>
+      </aside>
+    </div>
+    <div class="apt-legend" id="aptLegend"></div>
+
+    <a class="apt-sample" href="/reports/dsplanet-sample-apartment-yongin-onecluster.pdf" target="_blank" rel="noopener">
+      <span class="apt-sample-tag">샘플 리포트 · PDF 4쪽</span>
+      <b>용인 푸르지오 원클러스터 1단지 · 위성 공정 점검</b>
+      <span>부지 조성부터 골조까지 분기별 위성 영상과 레이더 그래프, 이웃 2·3단지 비교, 인근 16개 단지와의 일정 비교를 담았습니다. &rarr;</span>
+    </a>
+
+    <div class="apt-table-wrap">
+      <table class="apt-table" id="aptTable">
+        <thead><tr><th>단지</th><th>시</th><th>세대</th><th>입주예정</th><th>위성 판독 단계</th><th>골조 상승 시작</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="apt-note">
+      <b>읽는 법.</b> 레이더(Sentinel-1)는 벽·철근·크레인이 만드는 강한 반사를 잡습니다. 단지 중심 반경 150m 안에서 강반사 화소 비율이 빠르게 오르는 시기를 <b>골조 상승</b>, 높은 수준에서 멈춘 뒤를 <b>골조 완료</b>로 판정했습니다. 골조 완료 후 1년 이상 지나면 <b>마감 단계</b>로 봅니다.
+      위치는 청약홈 모집공고의 공급위치(지번)를 좌표로 바꾼 점이며, 블록 번호만 공개된 단지는 이번 판에서 빠졌습니다.
+      <br><b>고지.</b> 공개 위성 자료로 판독한 참고 정보이며, 실제 공정률이나 입주 일정은 사업 주체에 확인하세요. 특정 단지의 공사 지연을 판정하거나 투자를 권유하지 않습니다.
+      영상: Contains modified Copernicus Sentinel data (2021–2026). 단지 정보: 한국부동산원 청약홈 분양정보(공공데이터포털). <span id="aptUpdated"></span>
+    </div>
+  </div>
+</section>

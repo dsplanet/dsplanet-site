@@ -59,6 +59,7 @@ if (inquiryForm) {
         message: document.getElementById('inqMessage').value
       })
     }).then(function() {
+      track('generate_lead', { form: 'inquiry' });
       status.textContent = '문의가 접수되었습니다. 빠른 시일 내 회신드리겠습니다.';
       status.style.display = 'block';
       status.style.color = '#3CB371';
@@ -151,7 +152,15 @@ function switchAuthTab(tab) {
   document.getElementById('authLoggedIn').style.display = 'none';
 }
 
+/* GA4 이벤트 (태그가 없거나 막혀도 사이트 동작에는 영향 없음) */
+function track(name, params) {
+  try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (e) {}
+}
+
 function logActivity(email, action) {
+  if (action === 'signup') track('sign_up', { method: 'email' });
+  else if (action === 'login') track('login', { method: 'email' });
+  else if (action && action.indexOf('lookup_') === 0) track('lookup', { tool: action.slice(7) || 'home' });
   if (!AUTH_LOG_URL) return;
   fetch(AUTH_LOG_URL, {
     method: 'POST', mode: 'no-cors',
@@ -233,6 +242,7 @@ function requireAuth(callback) {
     logActivity(u.email, 'lookup_' + location.pathname.replace(/\//g, ''));
     callback();
   } else {
+    track('signup_gate', { tool: location.pathname.replace(/\//g, '') || 'home' });
     openAuth('signup');
   }
 }

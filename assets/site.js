@@ -29,7 +29,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
 });
 
 /* ── 문의 폼 (Apps Script) ── */
-var INQUIRY_URL = 'https://script.google.com/macros/s/AKfycbz5RgMgzZJwrKAjAFkXAQAgOFiIf9LAzCfp0vUG116asiJHYj0IZCrMH8nX_EdWme8j/exec';
+var INQUIRY_URL = 'https://script.google.com/macros/s/AKfycbwhgCvKoCDOfI1mT_xLBXghkKbY1IbPcFAQwLuDNWinnli7sun7cTgsp2gXuWE5HWwcSg/exec';
 var inquiryForm = document.getElementById('inquiryForm');
 if (inquiryForm) {
   inquiryForm.addEventListener('submit', function(e) {
@@ -100,7 +100,7 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') toggl
 window.addEventListener('resize', function() { if (innerWidth > 720) toggleNavMenu(false); });
 
 /* ── 회원가입 / 로그인 / 로그 기록 ── */
-var AUTH_LOG_URL = 'https://script.google.com/macros/s/AKfycbz5RgMgzZJwrKAjAFkXAQAgOFiIf9LAzCfp0vUG116asiJHYj0IZCrMH8nX_EdWme8j/exec';
+var AUTH_LOG_URL = 'https://script.google.com/macros/s/AKfycbwhgCvKoCDOfI1mT_xLBXghkKbY1IbPcFAQwLuDNWinnli7sun7cTgsp2gXuWE5HWwcSg/exec';
 
 function getUser() {
   try { var u = localStorage.getItem('ds_user'); return u ? JSON.parse(u) : null; } catch(e) { return null; }

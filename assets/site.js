@@ -121,6 +121,8 @@ function updateNavUser() {
     if (u) { el.textContent = u.name + '님'; el.style.display = ''; }
     else { el.textContent = ''; el.style.display = 'none'; }
   }
+  var login = document.getElementById('navLoginLink');
+  if (login) login.style.display = u ? 'none' : '';
 }
 
 function openAuth(tab) {

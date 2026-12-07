@@ -19,7 +19,7 @@
 <meta name="twitter:image" content="https://dssat.co.kr/og-image.png">
 <link rel="canonical" href="https://dssat.co.kr/about/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=ce582568">
+<link rel="stylesheet" href="/assets/site.css?v=d6e1a639">
 </head>
 <body>
 
@@ -143,7 +143,7 @@
         <p>분석 대상 필지의 지번(주소)과 간단한 용도를 알려주시면, 담당자가 확인 후 안내드립니다. 샘플 리포트도 무료로 제공합니다.</p>
         <div class="contact-item">
           <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          dscon36@naver.com
+          <a href="mailto:contact@dssat.co.kr">contact@dssat.co.kr</a>
         </div>
         <div class="contact-item">
           <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
@@ -159,6 +159,7 @@
         <input type="email" id="inqEmail" placeholder="이메일 주소" required>
         <input type="text" id="inqAddress" placeholder="분석 대상 지번 (예: 경기도 OO시 OO읍 OO리 123-4)">
         <textarea id="inqMessage" placeholder="문의 내용 (용도, 필요 시점 등)"></textarea>
+        <p class="auth-consent" style="margin:0;">보내주신 이름·이메일·지번·문의 내용은 답변과 견적 안내에만 쓰고, 처리 완료 후 1년이 지나면 파기합니다. <a href="/privacy/" target="_blank" rel="noopener">개인정보 처리방침</a></p>
         <button type="submit" id="inqBtn">문의 보내기</button>
         <div id="inqStatus" style="font-size:14px;color:#94A3B8;display:none;"></div>
       </form>
@@ -184,7 +185,7 @@
       <strong style="color:#CBD5E1;">DS플래닛</strong><br>
       <span style="font-size:12px; line-height:1.6;">
         주식회사 동산에셋 | 대표: 김원일 | 사업자등록번호: 830-88-01577<br>
-        경기도 광주시 광주역9로 21(역동)
+        경기도 광주시 광주역9로 21(역동) | contact@dssat.co.kr
       </span>
     </div>
     <ul class="footer-links">
@@ -194,6 +195,8 @@
       <li><a href="/pricing/">요금</a></li>
       <li><a href="/about/">회사 소개</a></li>
       <li><a href="/about/#contact">문의</a></li>
+      <li><a href="/terms/">이용약관</a></li>
+      <li><a href="/privacy/"><strong>개인정보 처리방침</strong></a></li>
     </ul>
   </div>
 </footer>
@@ -224,8 +227,9 @@
       </select>
       <label class="auth-check">
         <input type="checkbox" id="authAgree" required>
-        <span>개인정보 수집·이용에 동의합니다</span>
+        <span>(필수) 개인정보 수집·이용에 동의합니다</span>
       </label>
+      <p class="auth-consent">수집 항목: 이름·이메일(필수), 전화번호·관심 서비스(선택) · 목적: 간편 조회 이용자 확인과 서비스 안내 · 보유: 탈퇴 요청 시까지(마지막 이용 후 1년이 지나면 파기) · 동의하지 않을 수 있으나 이 경우 간편 조회를 이용할 수 없습니다. <a href="/privacy/" target="_blank" rel="noopener">처리방침 전문</a></p>
       <button type="submit" class="auth-submit" id="signupBtn">가입하기</button>
       <div class="auth-status" id="signupStatus"></div>
     </form>
@@ -246,6 +250,6 @@
     </div>
   </div>
 </div>
-<script src="/assets/site.js?v=3e923f57"></script>
+<script src="/assets/site.js?v=89b827a9"></script>
 </body>
 </html>

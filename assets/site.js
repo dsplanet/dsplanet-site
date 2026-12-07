@@ -42,7 +42,7 @@ if (inquiryForm) {
       var addr = document.getElementById('inqAddress').value;
       var msg = document.getElementById('inqMessage').value;
       var body = '이름: '+n+'%0A이메일: '+em+'%0A대상 지번: '+addr+'%0A%0A'+encodeURIComponent(msg);
-      window.open('mailto:dscon36@naver.com?subject='+encodeURIComponent('[DS플래닛] 리포트 문의 - '+n)+'&body='+body);
+      window.open('mailto:contact@dssat.co.kr?subject='+encodeURIComponent('[DS플래닛] 리포트 문의 - '+n)+'&body='+body);
       status.textContent = '메일 클라이언트가 열립니다. 발송을 완료해주세요.';
       status.style.display = 'block';
       return;

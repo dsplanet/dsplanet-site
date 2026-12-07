@@ -18,6 +18,8 @@ BANNERS = {
  'road':         ('gimje-road-2026-09.jpg', '전북 김제 농지와 도로 · Sentinel-2 · 2026-09-08'),
  'construction': ('pyeongtaek-wide-2026-11.jpg', '경기 평택 일대 · Sentinel-2 · 2026-11-07'),
  'apartments':   ('pyeongtaek-wide-2026-11.jpg', '경기 평택 일대 · Sentinel-2 · 2026-11-07'),
+ 'privacy':      ('gimje-2026-03.jpg', '김제 평야 3월 · Sentinel-2 · 2026-03-17'),
+ 'terms':        ('gimje-2026-03.jpg', '김제 평야 3월 · Sentinel-2 · 2026-03-17'),
 }
 def intro(label, title, desc):
     """하위 페이지 맨 위 머리말 — 주제별 위성 영상 배너"""
@@ -75,6 +77,14 @@ PAGES = {
       [intro('아파트 공정', '분양받은 아파트, 지금 몇 층까지 올라갔을까',
              '수원·용인·화성·평택·오산·안성·이천의 입주 예정 아파트를 위성으로 매달 점검합니다. 현장에 가지 않아도 공사 단계를 확인하세요.'),
        'apt-map', 'cta']),
+ 'privacy': ('개인정보 처리방침 — DS플래닛',
+      [intro('개인정보', '개인정보 처리방침',
+             'DS플래닛이 어떤 정보를 왜 받고, 얼마나 보관하며, 어떻게 지우는지 알려 드립니다.'),
+       'privacy']),
+ 'terms': ('이용약관 — DS플래닛',
+      [intro('이용약관', '이용약관',
+             'DS플래닛 무료 조회와 유료 리포트의 이용 조건, 분석 결과의 한계, 취소·환불 기준입니다.'),
+       'terms']),
 }
 
 head, nav, footer, auth = part('head'), part('nav'), part('footer'), part('auth-modal')
@@ -97,4 +107,18 @@ for slug, (title, blocks) in PAGES.items():
     d = f'{R}/{slug}' if slug else R; os.makedirs(d, exist_ok=True)
     open(f'{d}/index.html', 'w', encoding='utf-8', newline='\n').write(html)
     print(f'  {"/" + slug if slug else "/":<12} {len(html) // 1024:>3} KB')
+# 404 페이지 (GitHub Pages는 루트의 404.html을 쓴다, 2026-12-08)
+NF_LINKS = [('/', '홈'), ('/lookup/', '무료 간편 조회'), ('/pricing/', '요금 안내'), ('/about/#contact', '문의하기')]
+nf = (intro('404', '페이지를 찾을 수 없습니다',
+            '주소가 바뀌었거나 없는 페이지입니다. 아래에서 원하는 서비스로 이동하세요.')
+      + '<section class="section"><div class="inner" style="display:flex;gap:12px;flex-wrap:wrap;">'
+      + ''.join(f'<a class="btn {"btn-primary" if i == 0 else "btn-outline"}" href="{h}">{t}</a>'
+                for i, (h, t) in enumerate(NF_LINKS))
+      + '</div></section>')
+html = (head.replace('{TITLE}', '페이지를 찾을 수 없습니다 — DS플래닛').replace('{PATH}', '/')
+        + '<meta name="robots" content="noindex">\n</head>\n<body>\n' + nav + nf + footer + auth
+        + f'<script src="/assets/site.js?v={js_ver}"></script>\n</body>\n</html>\n')
+html = html.replace('__BANNER_IMG__', 'gimje-2026-03.jpg').replace('__BANNER_TAG__', '김제 평야 · Sentinel-2')
+open(f'{R}/404.html', 'w', encoding='utf-8', newline='\n').write(html)
+print('  /404.html')
 print('Done.')

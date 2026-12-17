@@ -34,7 +34,7 @@
     el('aptPanel').innerHTML =
       '<div class="apt-p-head"><span class="apt-dot" style="background:' + st.color + '"></span>' + esc(st.label) + '</div>' +
       '<h3>' + esc(it.name) + '</h3>' +
-      '<div class="apt-p-meta">' + esc(it.city) + ' · ' + it.units.toLocaleString() + '세대(일반공급) · 입주예정 ' + fmtYM(it.movein) +
+      '<div class="apt-p-meta">' + esc(it.city) + ' · ' + it.units.toLocaleString() + '세대(해당 공고의 공급 세대) · 입주예정 ' + fmtYM(it.movein) +
       (it.months_left != null ? ' · <b>' + (it.months_left >= 0 ? it.months_left + '개월 남음' : '입주예정월 경과') + '</b>' : '') + '</div>' +
       '<div class="apt-p-imgs"><figure><img src="/assets/img/apt/' + it.id + '_2022.jpg" alt="2022년 영상" loading="lazy"><figcaption>2022년 가을</figcaption></figure>' +
       '<figure><img src="/assets/img/apt/' + it.id + '_2026.jpg" alt="최근 영상" loading="lazy"><figcaption>최근</figcaption></figure></div>' +
@@ -51,7 +51,7 @@
     // stats
     var cnt = {}; ORDER.forEach(function (k) { cnt[k] = 0; });
     var units = 0; items.forEach(function (it) { cnt[it.stage]++; units += it.units; });
-    el('aptStats').innerHTML = '<div><b>' + items.length + '</b><span>단지</span></div><div><b>' + units.toLocaleString() + '</b><span>세대(일반공급)</span></div>' +
+    el('aptStats').innerHTML = '<div><b>' + items.length + '</b><span>단지</span></div><div><b>' + units.toLocaleString() + '</b><span>공급 세대(공고 기준)</span></div>' +
       ORDER.map(function (k) { return '<div><b style="color:' + STAGE[k].color + '">' + cnt[k] + '</b><span>' + STAGE[k].label + '</span></div>'; }).join('');
     // markers
     Object.keys(markers).forEach(function (id) {

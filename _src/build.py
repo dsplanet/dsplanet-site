@@ -127,7 +127,7 @@ def apt_rows():
                    f'<td><span class="apt-dot" style="background:{color}"></span>{label}</td><td>{e(it["rise_start"] or "-")}</td></tr>')
     return '\n'.join(out)
 DESCS['apartments'] = (f'{"·".join(APT["cities"])} 입주 예정 아파트 {len(APT["items"])}개 단지의 공사 현황을 위성으로 점검합니다. '
-                       '용인 푸르지오 원클러스터, 오산 세교 우미 린 레이크시티 등 단지별 골조 단계와 입주 예정월을 확인하세요.')
+                       '용인 푸르지오 원클러스터, 두산위브더제니스 센트럴 용인 등 단지별 골조 단계와 입주 예정월을 확인하세요.')
 
 # 단지별 페이지: 주소 → (그래프 자료, 공유 그림이 있는 폴더). 새 단지는 BANNERS·PAGES·DESCS·CX·apt.js의 PAGE·sitemap.xml에 더한다.
 CX = {'apartments/yongin-prugio-onecluster': ('apt-yongin-onecluster.json', 'onecluster'),

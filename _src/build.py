@@ -18,6 +18,7 @@ BANNERS = {
  'road':         ('gimje-road-2026-09.jpg', '전북 김제 농지와 도로 · Sentinel-2 · 2026-09-08'),
  'construction': ('pyeongtaek-wide-2026-11.jpg', '경기 평택 일대 · Sentinel-2 · 2026-11-07'),
  'apartments':   ('pyeongtaek-wide-2026-11.jpg', '경기 평택 일대 · Sentinel-2 · 2026-11-07'),
+ 'apartments/yongin-prugio-onecluster': ('yongin-namdong-2026-10.jpg', '경기 용인 처인구 남동 · Sentinel-2 · 2026-10-08'),
  'privacy':      ('gimje-2026-03.jpg', '김제 평야 3월 · Sentinel-2 · 2026-03-17'),
  'terms':        ('gimje-2026-03.jpg', '김제 평야 3월 · Sentinel-2 · 2026-03-17'),
 }
@@ -77,6 +78,10 @@ PAGES = {
       [intro('아파트 공정', '분양받은 아파트, 지금 몇 층까지 올라갔을까',
              '수원·용인·화성·평택·오산·안성·이천의 입주 예정 아파트를 위성으로 매달 점검합니다. 현장에 가지 않아도 공사 단계를 확인하세요.'),
        'apt-map', 'cta']),
+ 'apartments/yongin-prugio-onecluster': ('용인 푸르지오 원클러스터 1단지 공사 현황 (위성 사진) — DS플래닛',
+      [intro('아파트 공정', '용인 푸르지오 원클러스터 1단지 공사 현황',
+             '2027년 8월 입주 예정인 1단지가 어디까지 지어졌는지, 3년 치 위성 영상으로 정리했습니다. 2·3단지도 함께 봅니다.'),
+       'apt-onecluster']),
  'privacy': ('개인정보 처리방침 — DS플래닛',
       [intro('개인정보', '개인정보 처리방침',
              'DS플래닛이 어떤 정보를 왜 받고, 얼마나 보관하며, 어떻게 지우는지 알려 드립니다.'),
@@ -97,6 +102,7 @@ DESCS = {
  'about': 'DS플래닛 회사 소개와 자주 묻는 질문, 문의 안내입니다. 위성 데이터로 토지의 과거를 읽는 부동산 분석 서비스입니다.',
  'road': '보상 없이 도로가 된 내 땅, 재산세를 계속 내고 있나요? 위성 기록으로 도로가 된 시점을 추정하고 재산세 비과세 검토에 쓸 자료를 준비하세요.',
  'construction': '건설현장 공사 진행 상황을 위성으로 정기 점검합니다. 현장에 가지 않고도 부지 정리, 토공, 구조물 출현 시점을 지도에서 조회하세요.',
+ 'apartments/yongin-prugio-onecluster': '용인 푸르지오 원클러스터 1단지(2027년 8월 입주 예정) 공사 현황을 위성 사진으로 정리했습니다. 착공 전부터 골조까지 3년의 변화와 2·3단지 비교, 무료 리포트를 보세요.',
  'privacy': 'DS플래닛이 어떤 정보를 왜 받고, 얼마나 보관하며, 어떻게 지우는지 알려 드리는 개인정보 처리방침입니다.',
  'terms': 'DS플래닛 무료 조회와 유료 리포트의 이용 조건, 분석 결과의 한계, 취소·환불 기준을 담은 이용약관입니다.',
 }
@@ -117,6 +123,36 @@ def apt_rows():
 DESCS['apartments'] = (f'{"·".join(APT["cities"])} 입주 예정 아파트 {len(APT["items"])}개 단지의 공사 현황을 위성으로 점검합니다. '
                        '용인 푸르지오 원클러스터, 오산 세교 우미 린 레이크시티 등 단지별 골조 단계와 입주 예정월을 확인하세요.')
 
+# 단지별 페이지의 레이더 그래프·표 (2026-12-17) — 자료는 assets/data/apt-<단지>.json
+def cx_chart(d, w, h, cls, every):
+    L, R_, T, B = 34, 62, 12, 30; n = len(d['quarters'])
+    X = lambda i: L + (w - L - R_) * i / (n - 1); Y = lambda v: T + (h - T - B) * (1 - v / 100)
+    o = [f'<svg class="{cls}" viewBox="0 0 {w} {h}" role="img" aria-label="1·2·3단지 분기별 레이더 강반사 비율 그래프">']
+    for v in (0, 25, 50, 75, 100):
+        o.append(f'<line x1="{L}" x2="{w - R_}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{"#9AA89C" if v == 0 else "#E6ECE4"}"/><text x="{L - 7}" y="{Y(v) + 4:.1f}" text-anchor="end">{v}</text>')
+    for i, q in enumerate(d['quarters']):
+        if i % every == 0: o.append(f'<text x="{X(i):.1f}" y="{h - 8}" text-anchor="middle">{q}</text>')
+    o.append(f'<line class="cx-cross" y1="{T}" y2="{h - B}" stroke="#5A7260" stroke-dasharray="3 3" style="display:none"/>')
+    for s in d['series']:
+        pts = ' '.join(f'{X(i):.1f},{Y(v):.1f}' for i, v in enumerate(s['v']))
+        o.append(f'<polyline points="{pts}" fill="none" stroke="{s["color"]}" stroke-width="2" stroke-linejoin="round"/>'
+                 f'<circle cx="{X(n - 1):.1f}" cy="{Y(s["v"][-1]):.1f}" r="4.5" fill="{s["color"]}" stroke="#fff" stroke-width="2"/>'
+                 f'<text class="end" x="{X(n - 1) + 9:.1f}" y="{Y(s["v"][-1]) + 4:.1f}">{s["name"]}</text>')
+    step = (w - L - R_) / (n - 1)
+    o += [f'<rect class="cx-hit" data-x="{X(i):.1f}" x="{X(i) - step / 2:.1f}" y="{T}" width="{step:.1f}" height="{h - T - B}" fill="transparent"/>' for i in range(n)]
+    return ''.join(o) + '</svg>'
+def cx_fill(body, f):
+    d = json.load(open(f'{R}/assets/data/{f}', encoding='utf-8'))
+    assert all(len(s['v']) == len(d['quarters']) for s in d['series'])
+    table = ('<table class="apt-table cx-info"><thead><tr><th>시기</th>' + ''.join(f'<th>{s["name"]} (%)</th>' for s in d['series']) + '</tr></thead><tbody>'
+             + ''.join(f'<tr><th scope="row">{q}</th>' + ''.join(f'<td>{s["v"][i]}</td>' for s in d['series']) + '</tr>' for i, q in enumerate(d['quarters'])) + '</tbody></table>')
+    for k, v in {'{{LEGEND}}': ''.join(f'<span><i style="background:{s["color"]}"></i>{s["name"]}</span>' for s in d['series']),
+                 '{{CHART}}': cx_chart(d, 940, 340, 'cx-svg-d', 1) + cx_chart(d, 360, 260, 'cx-svg-m', 4),
+                 '{{TABLE}}': table, '{{DATA}}': json.dumps(d, ensure_ascii=False)}.items():
+        assert body.count(k) == 1, k
+        body = body.replace(k, v)
+    return body
+
 head, nav, footer = part('head'), part('nav'), part('footer')  # 로그인 창은 assets/auth.js가 그린다(옛 auth-modal.html은 쓰지 않음)
 def ver(f): return hashlib.md5(open(f'{R}/assets/{f}', 'rb').read()).hexdigest()[:8]
 head = head.replace('/assets/site.css"', f'/assets/site.css?v={ver("site.css")}"')
@@ -132,10 +168,14 @@ for slug, (title, blocks) in PAGES.items():
     if slug == 'apartments':
         assert body.count('<tbody></tbody>') == 1
         body = body.replace('<tbody></tbody>', '<tbody>' + apt_rows() + '</tbody>')
+    if slug == 'apartments/yongin-prugio-onecluster': body = cx_fill(body, 'apt-yongin-onecluster.json')
     html = (head.replace('{TITLE}', title).replace('{PATH}', path).replace('{DESC}', DESCS[slug])
             + '</head>\n<body>\n' + nav + body + footer + auth
             + libs
             + f'<script src="/assets/site.js?v={js_ver}"></script>\n</body>\n</html>\n')
+    if slug.startswith('apartments/'):  # 단지 페이지는 공유했을 때 단지 이름과 영상이 보이게
+        html = html.replace('content="DS플래닛 — 위성으로 보는 토지의 진실"', f'content="{title}"')
+        html = html.replace('https://dssat.co.kr/og-image.png', 'https://dssat.co.kr/assets/img/apt/onecluster/og.jpg')
     img, tag = BANNERS.get(slug, ('gimje-2026-09.jpg', 'Sentinel-2'))
     html = html.replace('__BANNER_IMG__', img).replace('__BANNER_TAG__', tag)
     d = f'{R}/{slug}' if slug else R; os.makedirs(d, exist_ok=True)

@@ -1,0 +1,22 @@
+<script>
+(function () {
+  var box = document.getElementById('cxChart'), tip = box.querySelector('.cx-tip');
+  var D = {{DATA}};
+  box.querySelectorAll('svg').forEach(function (svg) {
+    var line = svg.querySelector('.cx-cross');
+    function hide() { tip.hidden = true; line.style.display = 'none'; }
+    svg.querySelectorAll('.cx-hit').forEach(function (r, i) {
+      function show() {
+        var x = r.getAttribute('data-x'); line.setAttribute('x1', x); line.setAttribute('x2', x); line.style.display = '';
+        tip.innerHTML = '<b>' + D.quarters[i] + '</b>' + D.series.map(function (s) { return '<span><i style="background:' + s.color + '"></i>' + s.name + ' ' + s.v[i] + '%</span>'; }).join('');
+        tip.hidden = false;
+        var b = box.getBoundingClientRect(), h = r.getBoundingClientRect(), left = h.left - b.left + h.width / 2;
+        left = left > b.width / 2 ? left - tip.offsetWidth - 12 : left + 12;
+        tip.style.left = left + 'px'; tip.style.top = (svg.getBoundingClientRect().top - b.top + 24) + 'px';
+      }
+      r.addEventListener('mouseenter', show); r.addEventListener('click', show);
+    });
+    svg.addEventListener('mouseleave', hide);
+  });
+})();
+</script>

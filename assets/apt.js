@@ -7,6 +7,8 @@
     finish: { label: '마감 단계',   color: '#22A55B' },
     hold:   { label: '판독 보류',   color: '#94A3B8' }
   };
+  // 단지별 페이지가 있는 단지 (id → 주소)
+  var PAGE = { '23': '/apartments/yongin-prugio-onecluster/', '20': '/apartments/doosan-weve-central-yongin/' };
   var ORDER = ['base', 'rise', 'top', 'finish', 'hold'];
   var D, map, markers = {}, city = '전체';
 
@@ -38,7 +40,8 @@
       '<figure><img src="/assets/img/apt/' + it.id + '_2026.jpg" alt="최근 영상" loading="lazy"><figcaption>최근</figcaption></figure></div>' +
       '<div class="apt-p-chart"><div class="apt-p-ct">레이더 강반사 화소 비율(%, 분기 중앙값)</div>' + spark(it.series) + '</div>' +
       '<p class="apt-p-read">' + esc(it.reading) + '</p>' +
-      '<a class="apt-p-cta" href="/about/#contact">이 단지 공정 리포트 받아보기 &rarr;</a>';
+      (PAGE[it.id] ? '<a class="apt-p-cta" href="' + PAGE[it.id] + '">이 단지 공사 과정 자세히 보기 &rarr;</a>'
+        : '<a class="apt-p-cta" href="/about/#contact">이 단지 공정 리포트 받아보기 &rarr;</a>');
   }
 
   function visible(it) { return city === '전체' || it.city === city; }

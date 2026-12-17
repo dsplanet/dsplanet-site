@@ -3,7 +3,7 @@
 실행: python -I _src/build.py  → index.html, lookup/, reports/, pricing/, about/ 의 index.html
 (_src 폴더는 GitHub Pages가 공개하지 않는다 — 밑줄로 시작하는 폴더)
 """
-import os, sys, hashlib
+import os, sys, hashlib, json, html as html_lib
 sys.stdout.reconfigure(encoding='utf-8')
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); P = f'{R}/_src/parts'
 def part(n): return open(f'{P}/{n}.html', encoding='utf-8').read()
@@ -87,6 +87,36 @@ PAGES = {
        'terms']),
 }
 
+# 검색 결과에 나오는 페이지별 설명문 (2026-12-17, 전에는 모든 페이지가 같았다)
+DESCS = {
+ '': 'DS플래닛은 위성 데이터로 농지 경작이력, 토지 이용변화, 건설현장 모니터링을 제공합니다. 매수 전 원격 스크리닝으로 토지의 과거와 현재를 확인하세요.',
+ 'services': '건설·도로·토지 세 영역을 위성 10년 기록으로 분석합니다. 공사 진척 점검, 도로 편입 시점 확인, 농지 경작이력 리포트를 한눈에 비교하세요.',
+ 'lookup': '농지전수조사에 대비해 지번으로 내 농지의 10년 경작이력을 무료로 조회하세요. 자경 증명과 양도세 소명에 쓸 보조 자료를 위성 영상으로 정리합니다.',
+ 'reports': '위성과 항공영상으로 만든 토지 분석 리포트를 소개합니다. 농지 경작이력 샘플 리포트(PDF)를 바로 볼 수 있습니다.',
+ 'pricing': 'DS플래닛 요금 안내. 위성 간편 조회는 무료이고, 정밀 리포트는 분석 범위에 따라 세 가지 패키지로 제공합니다.',
+ 'about': 'DS플래닛 회사 소개와 자주 묻는 질문, 문의 안내입니다. 위성 데이터로 토지의 과거를 읽는 부동산 분석 서비스입니다.',
+ 'road': '보상 없이 도로가 된 내 땅, 재산세를 계속 내고 있나요? 위성 기록으로 도로가 된 시점을 추정하고 재산세 비과세 검토에 쓸 자료를 준비하세요.',
+ 'construction': '건설현장 공사 진행 상황을 위성으로 정기 점검합니다. 현장에 가지 않고도 부지 정리, 토공, 구조물 출현 시점을 지도에서 조회하세요.',
+ 'privacy': 'DS플래닛이 어떤 정보를 왜 받고, 얼마나 보관하며, 어떻게 지우는지 알려 드리는 개인정보 처리방침입니다.',
+ 'terms': 'DS플래닛 무료 조회와 유료 리포트의 이용 조건, 분석 결과의 한계, 취소·환불 기준을 담은 이용약관입니다.',
+}
+
+# 아파트 단지 표를 본문에 미리 넣는다 — 검색엔진이 단지 이름을 읽게 (2026-12-17).
+# 화면에서는 assets/apt.js가 같은 내용으로 다시 그린다. 단계 이름·색은 apt.js의 STAGE와 맞출 것.
+APT = json.load(open(f'{R}/assets/data/apt-belt.json', encoding='utf-8'))
+STAGE = {'base': ('기초·터파기', '#F59E0B'), 'rise': ('골조 상승', '#F46D43'), 'top': ('골조 완료', '#3B82F6'),
+         'finish': ('마감 단계', '#22A55B'), 'hold': ('판독 보류', '#94A3B8')}
+def apt_rows():
+    e, out = html_lib.escape, []
+    for it in sorted(APT['items'], key=lambda i: i['movein']):
+        label, color = STAGE[it['stage']]
+        out.append(f'<tr><td><a href="javascript:void(0)" data-id="{e(it["id"])}">{e(it["name"])}</a></td><td>{e(it["city"])}</td>'
+                   f'<td>{it["units"]:,}</td><td>{it["movein"].replace("-", ".")}</td>'
+                   f'<td><span class="apt-dot" style="background:{color}"></span>{label}</td><td>{e(it["rise_start"] or "-")}</td></tr>')
+    return '\n'.join(out)
+DESCS['apartments'] = (f'{"·".join(APT["cities"])} 입주 예정 아파트 {len(APT["items"])}개 단지의 공사 현황을 위성으로 점검합니다. '
+                       '용인 푸르지오 원클러스터, 오산 세교 우미 린 레이크시티 등 단지별 골조 단계와 입주 예정월을 확인하세요.')
+
 head, nav, footer = part('head'), part('nav'), part('footer')  # 로그인 창은 assets/auth.js가 그린다(옛 auth-modal.html은 쓰지 않음)
 def ver(f): return hashlib.md5(open(f'{R}/assets/{f}', 'rb').read()).hexdigest()[:8]
 head = head.replace('/assets/site.css"', f'/assets/site.css?v={ver("site.css")}"')
@@ -99,7 +129,10 @@ for slug, (title, blocks) in PAGES.items():
     libs = LOOKUP_LIBS if slug in ('lookup', 'road', 'construction') else ''
     if slug == 'apartments':
         libs = LOOKUP_LIBS.split('\n', 1)[1] + f'<script src="/assets/apt.js?v={ver("apt.js")}"></script>\n'
-    html = (head.replace('{TITLE}', title).replace('{PATH}', path)
+    if slug == 'apartments':
+        assert body.count('<tbody></tbody>') == 1
+        body = body.replace('<tbody></tbody>', '<tbody>' + apt_rows() + '</tbody>')
+    html = (head.replace('{TITLE}', title).replace('{PATH}', path).replace('{DESC}', DESCS[slug])
             + '</head>\n<body>\n' + nav + body + footer + auth
             + libs
             + f'<script src="/assets/site.js?v={js_ver}"></script>\n</body>\n</html>\n')
@@ -116,7 +149,7 @@ nf = (intro('404', '페이지를 찾을 수 없습니다',
       + ''.join(f'<a class="btn {"btn-primary" if i == 0 else "btn-outline"}" href="{h}">{t}</a>'
                 for i, (h, t) in enumerate(NF_LINKS))
       + '</div></section>')
-html = (head.replace('{TITLE}', '페이지를 찾을 수 없습니다 — DS플래닛').replace('{PATH}', '/')
+html = (head.replace('{TITLE}', '페이지를 찾을 수 없습니다 — DS플래닛').replace('{PATH}', '/').replace('{DESC}', DESCS[''])
         + '<meta name="robots" content="noindex">\n</head>\n<body>\n' + nav + nf + footer + auth
         + f'<script src="/assets/site.js?v={js_ver}"></script>\n</body>\n</html>\n')
 html = html.replace('__BANNER_IMG__', 'gimje-2026-03.jpg').replace('__BANNER_TAG__', '김제 평야 · Sentinel-2')

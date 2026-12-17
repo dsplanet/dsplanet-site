@@ -374,6 +374,8 @@ nav {
   padding: 12px 0; font-size: 15px; color: #CBD5E1;
 }
 .contact-item svg { width: 20px; height: 20px; stroke: var(--accent-light); fill: none; stroke-width: 1.8; flex-shrink: 0; }
+.contact-item a, .contact-form .auth-consent a { color: var(--accent-light); text-decoration: underline; }
+.contact-form .auth-consent { color: #94A3B8; }
 .contact-form { display: flex; flex-direction: column; gap: 12px; }
 .contact-form input,
 .contact-form textarea {

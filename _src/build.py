@@ -87,10 +87,11 @@ PAGES = {
        'terms']),
 }
 
-head, nav, footer, auth = part('head'), part('nav'), part('footer'), part('auth-modal')
+head, nav, footer = part('head'), part('nav'), part('footer')  # 로그인 창은 assets/auth.js가 그린다(옛 auth-modal.html은 쓰지 않음)
 def ver(f): return hashlib.md5(open(f'{R}/assets/{f}', 'rb').read()).hexdigest()[:8]
 head = head.replace('/assets/site.css"', f'/assets/site.css?v={ver("site.css")}"')
 js_ver = ver('site.js')
+auth = f'<script src="/assets/auth.js?v={ver("auth.js")}"></script>\n'
 
 for slug, (title, blocks) in PAGES.items():
     path = f'/{slug}/' if slug else '/'

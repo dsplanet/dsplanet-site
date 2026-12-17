@@ -49,15 +49,12 @@ if (inquiryForm) {
     }
     btn.disabled = true;
     btn.textContent = '전송 중...';
-    fetch(INQUIRY_URL, {
-      method: 'POST', mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: document.getElementById('inqName').value,
-        email: document.getElementById('inqEmail').value,
-        address: document.getElementById('inqAddress').value,
-        message: document.getElementById('inqMessage').value
-      })
+    Auth.post({
+      type: 'inquiry',
+      name: document.getElementById('inqName').value,
+      email: document.getElementById('inqEmail').value,
+      address: document.getElementById('inqAddress').value,
+      message: document.getElementById('inqMessage').value
     }).then(function() {
       track('generate_lead', { form: 'inquiry' });
       status.textContent = '문의가 접수되었습니다. 빠른 시일 내 회신드리겠습니다.';
@@ -100,58 +97,30 @@ document.querySelectorAll('.nav-drawer a').forEach(function(a) {
 document.addEventListener('keydown', function(e) { if (e.key === 'Escape') toggleNavMenu(false); });
 window.addEventListener('resize', function() { if (innerWidth > 720) toggleNavMenu(false); });
 
-/* ── 회원가입 / 로그인 / 로그 기록 ── */
-var AUTH_LOG_URL = 'https://script.google.com/macros/s/AKfycbwhgCvKoCDOfI1mT_xLBXghkKbY1IbPcFAQwLuDNWinnli7sun7cTgsp2gXuWE5HWwcSg/exec';
-
-function getUser() {
-  try { var u = localStorage.getItem('ds_user'); return u ? JSON.parse(u) : null; } catch(e) { return null; }
-}
-function setUser(u) {
-  try { localStorage.setItem('ds_user', JSON.stringify(u)); } catch(e) {}
-  updateNavUser();
-}
-function clearUser() {
-  try { localStorage.removeItem('ds_user'); } catch(e) {}
-  updateNavUser();
-}
-function updateNavUser() {
+/* ── 회원 로그인 (창과 동작은 assets/auth.js) ── */
+var AUTH_API = INQUIRY_URL;
+var GOOGLE_CLIENT_ID = '748436941676-kti9b489tp3pg2kglmpts9a7en9bugov.apps.googleusercontent.com';   // 구글 클라우드 웹 클라이언트 ID. Apps Script 설정과 같은 값. 비어 있으면 이메일 인증코드만 보인다
+function getUser() { return Auth.user(); }
+function openAuth() { Auth.open(); }
+function updateNavUser(u) {
   var el = document.getElementById('navUserName');
-  var u = getUser();
-  if (el) {
-    if (u) { el.textContent = u.name + '님'; el.style.display = ''; }
-    else { el.textContent = ''; el.style.display = 'none'; }
-  }
+  if (el) { el.textContent = u ? u.name + '님' : ''; el.style.display = u ? '' : 'none'; }
   var login = document.getElementById('navLoginLink');
   if (login) login.style.display = u ? 'none' : '';
+  var d = document.getElementById('drawerLogin');
+  if (d) d.textContent = u ? u.name + '님 · 내 정보' : '로그인 / 회원가입';
 }
-
-function openAuth(tab) {
-  var modal = document.getElementById('authModal');
-  if (!modal) return;
-  var u = getUser();
-  if (u) {
-    document.getElementById('signupForm').style.display = 'none';
-    document.getElementById('loginForm').style.display = 'none';
-    document.getElementById('authLoggedIn').style.display = '';
-    document.getElementById('authWelcome').textContent = u.name + '님, 환영합니다.';
-  } else {
-    switchAuthTab(tab || 'signup');
-    document.getElementById('authLoggedIn').style.display = 'none';
-  }
-  modal.classList.add('open');
-  document.body.style.overflow = 'hidden';
+/* 로그인이 필요한 기능: 로그인하면 하려던 일을 이어서 한다 */
+function authGate(fn) {
+  if (getUser()) return true;
+  track('signup_gate', { tool: location.pathname.replace(/\//g, '') || 'home' });
+  Auth.open(fn);
+  return false;
 }
-function closeAuth() {
-  var modal = document.getElementById('authModal');
-  if (modal) modal.classList.remove('open');
-  document.body.style.overflow = '';
-}
-function switchAuthTab(tab) {
-  document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
-  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
-  document.getElementById('signupForm').style.display = tab === 'signup' ? '' : 'none';
-  document.getElementById('loginForm').style.display = tab === 'login' ? '' : 'none';
-  document.getElementById('authLoggedIn').style.display = 'none';
+function logLookup() {
+  var tool = location.pathname.replace(/\//g, '') || 'home';
+  track('lookup', { tool: tool });
+  Auth.post({ type: 'log', token: Auth.token(), action: 'lookup_' + tool, page: location.pathname }).catch(function() {});
 }
 
 /* GA4 이벤트 (태그가 없거나 막혀도 사이트 동작에는 영향 없음) */
@@ -159,102 +128,18 @@ function track(name, params) {
   try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (e) {}
 }
 
-function logActivity(email, action) {
-  if (action === 'signup') track('sign_up', { method: 'email' });
-  else if (action === 'login') track('login', { method: 'email' });
-  else if (action && action.indexOf('lookup_') === 0) track('lookup', { tool: action.slice(7) || 'home' });
-  if (!AUTH_LOG_URL) return;
-  fetch(AUTH_LOG_URL, {
-    method: 'POST', mode: 'no-cors',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      type: 'log',
-      email: email,
-      action: action,
-      page: location.pathname,
-      timestamp: new Date().toISOString()
-    })
-  }).catch(function() {});
-}
-
-function submitSignup(e) {
-  e.preventDefault();
-  var name = document.getElementById('authName').value.trim();
-  var email = document.getElementById('authEmail').value.trim();
-  var phone = document.getElementById('authPhone').value.trim();
-  var interest = document.getElementById('authInterest').value;
-  if (!name || !email) return;
-  var btn = document.getElementById('signupBtn');
-  var status = document.getElementById('signupStatus');
-  btn.disabled = true; btn.textContent = '가입 중...';
-  if (AUTH_LOG_URL) {
-    fetch(AUTH_LOG_URL, {
-      method: 'POST', mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        type: 'signup',
-        name: name, email: email, phone: phone, interest: interest,
-        timestamp: new Date().toISOString()
-      })
-    }).then(function() {
-      finishSignup(name, email, phone, interest, btn, status);
-    }).catch(function() {
-      finishSignup(name, email, phone, interest, btn, status);
-    });
-  } else {
-    setTimeout(function() { finishSignup(name, email, phone, interest, btn, status); }, 500);
-  }
-}
-function finishSignup(name, email, phone, interest, btn, status) {
-  setUser({ name: name, email: email, phone: phone, interest: interest, joined: new Date().toISOString() });
-  logActivity(email, 'signup');
-  status.textContent = '가입 완료! 이제 무료 조회를 이용하실 수 있습니다.';
-  status.style.color = '#3CB371';
-  btn.textContent = '가입 완료';
-  setTimeout(function() { closeAuth(); btn.disabled = false; btn.textContent = '가입하기'; status.textContent = ''; }, 1500);
-}
-
-function submitLogin(e) {
-  e.preventDefault();
-  var email = document.getElementById('loginEmail').value.trim();
-  if (!email) return;
-  var btn = document.getElementById('loginBtn');
-  var status = document.getElementById('loginStatus');
-  btn.disabled = true; btn.textContent = '로그인 중...';
-  var prev = getUser();
-  var name = (prev && prev.email === email) ? prev.name : email.split('@')[0];
-  setUser({ name: name, email: email, phone: prev ? prev.phone : '', interest: prev ? prev.interest : '', joined: prev ? prev.joined : new Date().toISOString() });
-  logActivity(email, 'login');
-  status.textContent = name + '님, 환영합니다!';
-  status.style.color = '#3CB371';
-  btn.textContent = '로그인 완료';
-  setTimeout(function() { closeAuth(); btn.disabled = false; btn.textContent = '로그인'; status.textContent = ''; }, 1200);
-}
-
-function doLogout() {
-  var u = getUser();
-  if (u) logActivity(u.email, 'logout');
-  clearUser();
-  closeAuth();
-}
-
-function requireAuth(callback) {
-  var u = getUser();
-  if (u) {
-    logActivity(u.email, 'lookup_' + location.pathname.replace(/\//g, ''));
-    callback();
-  } else {
-    track('signup_gate', { tool: location.pathname.replace(/\//g, '') || 'home' });
-    openAuth('signup');
-  }
-}
-
-var authModal = document.getElementById('authModal');
-if (authModal) {
-  authModal.addEventListener('click', function(e) { if (e.target === this) closeAuth(); });
-}
-document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeAuth(); });
-updateNavUser();
+Auth.init({
+  api: AUTH_API, clientId: GOOGLE_CLIENT_ID, key: 'ds_session',
+  lang: function() { return 'ko'; },
+  desc: '무료 간편 조회는 회원이면 바로 쓸 수 있습니다.',
+  fields: [
+    { id: 'phone', label: '전화번호 (선택)', type: 'tel', auto: 'tel' },
+    { id: 'interest', label: '관심 서비스 (선택)', options: [['', '선택 안 함'], ['construction', '건설현장 모니터링'], ['road', '도로 점용 진단'], ['farmland', '농지전수조사 대응'], ['all', '전체']] }
+  ],
+  consent: '수집 항목: 이름·이메일(필수), 전화번호·관심 서비스(선택) · 목적: 간편 조회 이용자 확인과 서비스 안내 · 보유: 탈퇴할 때까지(마지막 이용 후 1년이 지나면 파기) · 동의하지 않을 수 있으나 이 경우 간편 조회를 이용할 수 없습니다. <a href="/privacy/" target="_blank" rel="noopener">처리방침 전문</a>',
+  onChange: updateNavUser, track: track
+});
+try { localStorage.removeItem('ds_user'); } catch (e) {}   // 본인 확인이 없던 옛 로그인 흔적 정리
 
 /* ===== 여기서부터는 조회 페이지(/lookup/)에서만 동작하는 코드 ===== */
 /* Chart.js, Leaflet이 로드되지 않은 페이지에서는 조건 분기로 건너뛴다 */
@@ -540,7 +425,8 @@ async function stacFetchJson(url, opts, retries) {
 
 /* ── Planetary Computer STAC 조회 엔진 ── */
 async function runLookup() {
-  if (!getUser()) { openAuth('signup'); return; }
+  if (!authGate(runLookup)) return;
+  logLookup();
   var lat = parseFloat(document.getElementById('luLat').value);
   var lon = parseFloat(document.getElementById('luLon').value);
   var status = document.getElementById('luStatus');
@@ -768,7 +654,7 @@ function luOrder(e) {
 /* ── 지번 한 번에 조회 (첫 화면·조회 영역 공통) ── */
 var LU_BUSY = false;
 async function luQuick() {
-  if (!getUser()) { openAuth('signup'); return; }
+  if (!authGate(luQuick)) return;
   if (LU_BUSY) return; LU_BUSY = true;
   try {
     window.LU_QUERY = (document.getElementById('luAddr').value || '').trim();
@@ -1037,7 +923,8 @@ async function rdFindAddr() {
 
 /* ── 도로 STAC 조회 엔진 (BSI 중심 + SAR mean) ── */
 async function runRoadLookup() {
-  if (!getUser()) { openAuth('signup'); return; }
+  if (!authGate(runRoadLookup)) return;
+  logLookup();
   var lat = parseFloat(document.getElementById('rdLat').value);
   var lon = parseFloat(document.getElementById('rdLon').value);
   var status = document.getElementById('rdStatus');
@@ -1190,7 +1077,7 @@ function rdOrder(e) {
 
 var RD_BUSY = false;
 async function rdQuick() {
-  if (!getUser()) { openAuth('signup'); return; }
+  if (!authGate(rdQuick)) return;
   if (RD_BUSY) return; RD_BUSY = true;
   try { var found = await rdFindAddr(); if (found) await runRoadLookup(); }
   finally { RD_BUSY = false; }
@@ -1426,7 +1313,8 @@ async function csFindAddr() {
 
 /* ── 건설 STAC 조회 엔진 (NDVI+BSI + SAR max) ── */
 async function runConstLookup() {
-  if (!getUser()) { openAuth('signup'); return; }
+  if (!authGate(runConstLookup)) return;
+  logLookup();
   var lat = parseFloat(document.getElementById('csLat').value);
   var lon = parseFloat(document.getElementById('csLon').value);
   var status = document.getElementById('csStatus');
@@ -1579,7 +1467,7 @@ function csOrder(e) {
 
 var CS_BUSY = false;
 async function csQuick() {
-  if (!getUser()) { openAuth('signup'); return; }
+  if (!authGate(csQuick)) return;
   if (CS_BUSY) return; CS_BUSY = true;
   try { var found = await csFindAddr(); if (found) await runConstLookup(); }
   finally { CS_BUSY = false; }

@@ -19,7 +19,7 @@
 <meta name="twitter:image" content="https://dssat.co.kr/og-image.png">
 <link rel="canonical" href="https://dssat.co.kr/terms/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=5675bc4d">
+<link rel="stylesheet" href="/assets/site.css?v=8beef1c0">
 </head>
 <body>
 
@@ -57,7 +57,7 @@
     <a href="/pricing/" data-nav="pricing">요금</a>
     <a href="/about/" data-nav="about">회사 소개</a>
     <a href="/about/#contact" class="nav-drawer-cta">문의 · 리포트 의뢰</a>
-    <a href="javascript:void(0)" onclick="openAuth();toggleNavMenu(false)" style="color:var(--accent-light);font-weight:600;">로그인 / 회원가입</a>
+    <a href="javascript:void(0)" id="drawerLogin" onclick="openAuth();toggleNavMenu(false)" style="color:var(--accent-light);font-weight:600;">로그인 / 회원가입</a>
   </div>
 </nav>
 
@@ -75,7 +75,7 @@
 <!-- TERMS OF SERVICE (2026-12-08) -->
 <section class="section legal-doc" id="terms">
   <div class="inner" style="max-width:820px;">
-    <p class="legal-meta">시행일: 2026년 12월 8일</p>
+    <p class="legal-meta">시행일: 2026년 12월 17일</p>
 
     <h2>제1조 (목적)</h2>
     <p>이 약관은 주식회사 동산에셋(이하 "회사")이 운영하는 DS플래닛(dssat.co.kr, 이하 "서비스")의 이용 조건과 절차, 회사와 이용자의 권리·의무를 정합니다.</p>
@@ -88,7 +88,7 @@
     </ul>
 
     <h2>제3조 (회원가입)</h2>
-    <p>이용자는 이름·이메일을 입력하고 개인정보 처리방침에 동의하여 회원이 됩니다. 다른 사람의 정보를 쓰거나 허위로 가입한 경우 회사는 이용을 제한할 수 있습니다. 회원은 contact@dssat.co.kr로 언제든지 탈퇴(정보 삭제)를 요청할 수 있습니다.</p>
+    <p>이용자는 구글 로그인 또는 이메일 인증코드로 본인 이메일을 확인하고, 이름을 입력한 뒤 개인정보 수집·이용에 동의하여 회원이 됩니다. 다른 사람의 정보를 쓰거나 허위로 가입한 경우 회사는 이용을 제한할 수 있습니다. 회원은 로그인 창에서 언제든지 탈퇴할 수 있고, contact@dssat.co.kr로 탈퇴(정보 삭제)를 요청할 수도 있습니다.</p>
 
     <h2>제4조 (분석 결과의 성격과 한계)</h2>
     <ol>
@@ -120,7 +120,7 @@
     <p>이 약관은 대한민국 법을 따르며, 분쟁이 생기면 「민사소송법」상 관할 법원에서 해결합니다. 문의: contact@dssat.co.kr</p>
 
     <h2>부칙</h2>
-    <p>이 약관은 2026년 12월 8일부터 시행합니다.</p>
+    <p>이 약관은 2026년 12월 17일부터 시행합니다.</p>
   </div>
 </section>
 
@@ -157,56 +157,7 @@
     </ul>
   </div>
 </footer>
-
-<!-- AUTH MODAL (회원가입 / 로그인) -->
-<div class="auth-overlay" id="authModal">
-  <div class="auth-box">
-    <button type="button" class="auth-close" onclick="closeAuth()">&times;</button>
-
-    <!-- 탭 -->
-    <div class="auth-tabs">
-      <button type="button" class="auth-tab active" id="tabSignup" onclick="switchAuthTab('signup')">회원가입</button>
-      <button type="button" class="auth-tab" id="tabLogin" onclick="switchAuthTab('login')">로그인</button>
-    </div>
-
-    <!-- 회원가입 폼 -->
-    <form class="auth-form" id="signupForm" onsubmit="submitSignup(event)">
-      <p class="auth-desc">무료 간편 조회를 이용하려면 회원가입이 필요합니다.</p>
-      <input type="text" id="authName" placeholder="이름" required autocomplete="name">
-      <input type="email" id="authEmail" placeholder="이메일" required autocomplete="email">
-      <input type="tel" id="authPhone" placeholder="전화번호 (010-0000-0000)" autocomplete="tel">
-      <select id="authInterest">
-        <option value="">관심 서비스 선택</option>
-        <option value="construction">건설현장 모니터링</option>
-        <option value="road">도로 점용 진단</option>
-        <option value="farmland">농지전수조사 대응</option>
-        <option value="all">전체</option>
-      </select>
-      <label class="auth-check">
-        <input type="checkbox" id="authAgree" required>
-        <span>(필수) 개인정보 수집·이용에 동의합니다</span>
-      </label>
-      <p class="auth-consent">수집 항목: 이름·이메일(필수), 전화번호·관심 서비스(선택) · 목적: 간편 조회 이용자 확인과 서비스 안내 · 보유: 탈퇴 요청 시까지(마지막 이용 후 1년이 지나면 파기) · 동의하지 않을 수 있으나 이 경우 간편 조회를 이용할 수 없습니다. <a href="/privacy/" target="_blank" rel="noopener">처리방침 전문</a></p>
-      <button type="submit" class="auth-submit" id="signupBtn">가입하기</button>
-      <div class="auth-status" id="signupStatus"></div>
-    </form>
-
-    <!-- 로그인 폼 -->
-    <form class="auth-form" id="loginForm" onsubmit="submitLogin(event)" style="display:none;">
-      <p class="auth-desc">가입 시 입력한 이메일로 로그인하세요.</p>
-      <input type="email" id="loginEmail" placeholder="이메일" required autocomplete="email">
-      <button type="submit" class="auth-submit" id="loginBtn">로그인</button>
-      <div class="auth-status" id="loginStatus"></div>
-    </form>
-
-    <!-- 로그인 완료 상태 -->
-    <div class="auth-form" id="authLoggedIn" style="display:none;">
-      <p class="auth-desc" id="authWelcome"></p>
-      <button type="button" class="auth-submit" onclick="closeAuth()" style="background:var(--accent);">조회 계속하기</button>
-      <button type="button" class="auth-logout" onclick="doLogout()">로그아웃</button>
-    </div>
-  </div>
-</div>
-<script src="/assets/site.js?v=89b827a9"></script>
+<script src="/assets/auth.js?v=f672f058"></script>
+<script src="/assets/site.js?v=b51aeee0"></script>
 </body>
 </html>

@@ -3,6 +3,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="naver-site-verification" content="9b8ba75a3d0c985c35fdafcea5abf4e1e5627780" />
 <!-- Google Analytics (GA4) — 동산에셋 계정 contact@dssat.co.kr, 2026-11-30 -->
+<script>
+/* 주소의 지번(?jibun=, #jibun=)을 따로 옮기고 주소창에서 지운다. 통계 코드보다 먼저 돌아야 지번이 통계로 가지 않는다 */
+(function(){var r=/([?&#])jibun=([^&#]*)&?/,h=location.search+location.hash,m=h.match(r);if(!m)return;window.DS_JIBUN=m[2];
+try{history.replaceState(null,'',location.pathname+h.replace(r,'$1').replace(/[?&](?=#|$)/,'').replace(/#$/,''));}catch(e){}})();
+</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TQFRHZL4CH"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-TQFRHZL4CH');</script>
 <title>DS플래닛 — 지번 하나로 내 땅 10년을 봅니다</title>
@@ -312,6 +317,6 @@
   </div>
 </footer>
 <script src="/assets/auth.js?v=f672f058"></script>
-<script src="/assets/site.js?v=b51aeee0"></script>
+<script src="/assets/site.js?v=8b6902e5"></script>
 </body>
 </html>

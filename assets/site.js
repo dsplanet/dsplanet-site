@@ -622,7 +622,7 @@ async function runLookup() {
     status.textContent = '조회 완료: ' + (window.LU_LABEL ? window.LU_LABEL + ' · ' : '') + years.length + '년, ' + ok + '개 장면 분석' + (fail ? ' (서버 지연 ' + fail + '건 건너뜀)' : '') + ' — 위치가 어긋나면 지도에서 땅을 눌러 다시 조회하세요.';
     var ob = document.getElementById('luOrder'); if (ob) ob.hidden = false;
     if (innerWidth < 1024) { var cw = document.getElementById('luChartWrap'); if (cw) cw.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    try { if (window.LU_LABEL) history.replaceState(null, '', '?jibun=' + encodeURIComponent(window.LU_QUERY || window.LU_LABEL)); } catch (e) {}
+    try { if (window.LU_LABEL) history.replaceState(null, '', '#jibun=' + encodeURIComponent(window.LU_QUERY || window.LU_LABEL)); } catch (e) {}
     status.style.color = '#3CB371';
   } catch (e) {
     status.textContent = '조회 실패: ' + e.message + ' — 샘플 보기를 먼저 사용해 보세요.';
@@ -673,9 +673,9 @@ function heroQuick(e) {
 /* ── URL 파라미터로 자동 조회 (조회 페이지 전용) ── */
 (function() {
   if (!document.getElementById('luAddr')) return;
-  var m = location.search.match(/[?&]jibun=([^&]+)/);
+  var m = window.DS_JIBUN;   // head의 첫 스크립트가 주소에서 옮겨 둔 값
   if (!m) return;
-  var v = decodeURIComponent(m[1].replace(/\+/g, ' '));
+  var v = decodeURIComponent(m.replace(/\+/g, ' '));
   window.LU_FROM_URL = true;
   var go = function() { document.getElementById('luAddr').value = v; luQuick(); };
   if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function() { setTimeout(go, 300); });

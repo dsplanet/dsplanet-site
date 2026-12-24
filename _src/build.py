@@ -20,6 +20,7 @@ BANNERS = {
  'apartments':   ('pyeongtaek-wide-2026-11.jpg', '경기 평택 일대 · Sentinel-2 · 2026-11-07'),
  'apartments/yongin-prugio-onecluster': ('yongin-namdong-2026-10.jpg', '경기 용인 처인구 남동 · Sentinel-2 · 2026-10-08'),
  'apartments/doosan-weve-central-yongin': ('yongin-samga-2026-10.jpg', '경기 용인 처인구 삼가동 · Sentinel-2 · 2026-10-08'),
+ 'apartments/anseong-ayang-yemizi': ('anseong-ayang-2026-10.jpg', '경기 안성 옥산동 아양지구 · Sentinel-2 · 2026-10-08'),
  'privacy':      ('gimje-2026-03.jpg', '김제 평야 3월 · Sentinel-2 · 2026-03-17'),
  'terms':        ('gimje-2026-03.jpg', '김제 평야 3월 · Sentinel-2 · 2026-03-17'),
 }
@@ -87,6 +88,10 @@ PAGES = {
       [intro('아파트 공정', '두산위브더제니스 센트럴 용인<br>공사 현황',
              '2027년 3월 입주 예정인 삼가동 단지가 어디까지 지어졌는지, 3년 치 위성 영상으로 정리했습니다.'),
        'apt-doosan-central-yongin', 'cx-cta', 'cx-script']),
+ 'apartments/anseong-ayang-yemizi': ('안성 아양지구 금성백조 예미지 공사 현황 (위성 사진) — DS플래닛',
+      [intro('아파트 공정', '안성 아양지구 금성백조 예미지<br>공사 현황',
+             '2028년 6월 입주 예정인 안성 옥산동 단지가 어디까지 지어졌는지, 3년 치 위성 영상으로 정리했습니다.'),
+       'apt-anseong-ayang-yemizi', 'cx-cta', 'cx-script']),
  'privacy': ('개인정보 처리방침 — DS플래닛',
       [intro('개인정보', '개인정보 처리방침',
              'DS플래닛이 어떤 정보를 왜 받고, 얼마나 보관하며, 어떻게 지우는지 알려 드립니다.'),
@@ -109,6 +114,7 @@ DESCS = {
  'construction': '건설현장 공사 진행 상황을 위성으로 정기 점검합니다. 현장에 가지 않고도 부지 정리, 토공, 구조물 출현 시점을 지도에서 조회하세요.',
  'apartments/yongin-prugio-onecluster': '용인 푸르지오 원클러스터 1단지(2027년 8월 입주 예정) 공사 현황을 위성 사진으로 정리했습니다. 착공 전부터 골조까지 3년의 변화와 2·3단지 비교, 무료 리포트를 보세요.',
  'apartments/doosan-weve-central-yongin': '두산위브더제니스 센트럴 용인(삼가동, 2027년 3월 입주 예정) 공사 현황을 위성 사진으로 정리했습니다. 부지 조성부터 골조, 마감까지 3년의 변화를 확인하세요.',
+ 'apartments/anseong-ayang-yemizi': '안성 아양지구 B-2블록 금성백조 예미지(옥산동, 2028년 6월 입주 예정) 공사 현황을 위성 사진으로 정리했습니다. 빈 땅에서 골조가 올라가기까지 3년의 변화를 확인하세요.',
  'privacy': 'DS플래닛이 어떤 정보를 왜 받고, 얼마나 보관하며, 어떻게 지우는지 알려 드리는 개인정보 처리방침입니다.',
  'terms': 'DS플래닛 무료 조회와 유료 리포트의 이용 조건, 분석 결과의 한계, 취소·환불 기준을 담은 이용약관입니다.',
 }
@@ -131,7 +137,8 @@ DESCS['apartments'] = (f'{"·".join(APT["cities"])} 입주 예정 아파트 {len
 
 # 단지별 페이지: 주소 → (그래프 자료, 공유 그림이 있는 폴더). 새 단지는 BANNERS·PAGES·DESCS·CX·apt.js의 PAGE·sitemap.xml에 더한다.
 CX = {'apartments/yongin-prugio-onecluster': ('apt-yongin-onecluster.json', 'onecluster'),
-      'apartments/doosan-weve-central-yongin': ('apt-doosan-central-yongin.json', 'doosan-central-yongin')}
+      'apartments/doosan-weve-central-yongin': ('apt-doosan-central-yongin.json', 'doosan-central-yongin'),
+      'apartments/anseong-ayang-yemizi': ('apt-anseong-ayang-yemizi.json', 'anseong-ayang-yemizi')}
 # 단지별 페이지의 레이더 그래프·표 (2026-12-17) — 자료는 assets/data/apt-<단지>.json
 def cx_chart(d, w, h, cls, every):
     L, R_, T, B = 34, 62, 12, 30; n = len(d['quarters'])

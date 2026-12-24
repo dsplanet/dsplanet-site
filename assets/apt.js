@@ -8,7 +8,7 @@
     hold:   { label: '판독 보류',   color: '#94A3B8' }
   };
   // 단지별 페이지가 있는 단지 (id → 주소)
-  var PAGE = { '23': '/apartments/yongin-prugio-onecluster/', '20': '/apartments/doosan-weve-central-yongin/' };
+  var PAGE = { '23': '/apartments/yongin-prugio-onecluster/', '20': '/apartments/doosan-weve-central-yongin/', '13': '/apartments/anseong-ayang-yemizi/' };
   var ORDER = ['base', 'rise', 'top', 'finish', 'hold'];
   var D, map, markers = {}, city = '전체';
 

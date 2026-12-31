@@ -111,8 +111,13 @@ function updateNavUser(u) {
   if (d) d.textContent = u ? u.name + '님 · 내 정보' : '로그인 / 회원가입';
 }
 /* 로그인이 필요한 기능: 로그인하면 하려던 일을 이어서 한다 */
+/* 첫 조회 한 번은 가입 없이 본다. 조회가 끝까지 성공했을 때만 한 번을 쓴 것으로 적는다 */
+var FREE_KEY = 'ds_free_lookup';
+function freeLeft() { try { return !localStorage.getItem(FREE_KEY); } catch (e) { return false; } }
+function freeUse() { if (getUser()) return; try { if (!localStorage.getItem(FREE_KEY)) { localStorage.setItem(FREE_KEY, '1'); track('free_lookup', { tool: location.pathname.replace(/\//g, '') || 'home' }); } } catch (e) {} }
 function authGate(fn) {
   if (getUser()) return true;
+  if (freeLeft()) return true;
   track('signup_gate', { tool: location.pathname.replace(/\//g, '') || 'home' });
   Auth.open(fn);
   return false;
@@ -120,7 +125,7 @@ function authGate(fn) {
 function logLookup() {
   var tool = location.pathname.replace(/\//g, '') || 'home';
   track('lookup', { tool: tool });
-  Auth.post({ type: 'log', token: Auth.token(), action: 'lookup_' + tool, page: location.pathname }).catch(function() {});
+  if (getUser()) Auth.post({ type: 'log', token: Auth.token(), action: 'lookup_' + tool, page: location.pathname }).catch(function() {});   // 가입 전 조회는 서버에 기록하지 않는다
 }
 
 /* GA4 이벤트 (태그가 없거나 막혀도 사이트 동작에는 영향 없음) */
@@ -131,7 +136,7 @@ function track(name, params) {
 Auth.init({
   api: AUTH_API, clientId: GOOGLE_CLIENT_ID, key: 'ds_session',
   lang: function() { return 'ko'; },
-  desc: '무료 간편 조회는 회원이면 바로 쓸 수 있습니다.',
+  desc: '첫 조회는 가입 없이 봅니다. 두 번째 조회부터는 무료 회원 가입이 필요합니다.',
   fields: [
     { id: 'phone', label: '전화번호 (선택)', type: 'tel', auto: 'tel' },
     { id: 'interest', label: '관심 서비스 (선택)', options: [['', '선택 안 함'], ['construction', '건설현장 모니터링'], ['road', '도로 점용 진단'], ['farmland', '농지전수조사 대응'], ['all', '전체']] }
@@ -607,6 +612,7 @@ async function runLookup() {
     if (years.length < 2) {
       throw new Error(fail > ok ? '위성 데이터 서버 응답이 불안정합니다. 잠시 후 다시 시도하세요' : '유효한 여름 NDVI 데이터가 부족합니다 (' + years.length + '년). 좌표를 확인하세요');
     }
+    freeUse();
     renderChart({
       label: window.LU_LABEL || (lat.toFixed(4) + ', ' + lon.toFixed(4)),
       lat: lat, lon: lon,
@@ -1050,6 +1056,7 @@ async function runRoadLookup() {
     if (searchFail === seasons.length) throw new Error('위성 데이터 서버가 응답하지 않습니다. 잠시 후 다시 시도하세요');
     var years = Object.keys(ndviByYear).map(Number).sort(function(a, b) { return a - b; });
     if (years.length < 2) throw new Error('유효한 데이터가 부족합니다 (' + years.length + '년). 좌표를 확인하세요');
+    freeUse();
     renderRoadChart({
       label: window.RD_LABEL || (lat.toFixed(4) + ', ' + lon.toFixed(4)),
       lat: lat, lon: lon, years: years, scenes: ok,
@@ -1440,6 +1447,7 @@ async function runConstLookup() {
     if (searchFail === seasons.length) throw new Error('위성 데이터 서버가 응답하지 않습니다');
     var years = Object.keys(ndviByYear).map(Number).sort(function(a, b) { return a - b; });
     if (years.length < 2) throw new Error('유효한 데이터가 부족합니다');
+    freeUse();
     renderConstChart({
       label: window.CS_LABEL || (lat.toFixed(4) + ', ' + lon.toFixed(4)),
       lat: lat, lon: lon, years: years, scenes: ok,
